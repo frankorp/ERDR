@@ -1,0 +1,967 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Єдиний державний реєстр досудових розслідувань</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg1: #0f172a;
+    --bg2: #1e293b;
+    --accent1: #155e75;
+    --accent2: #7c3aed;
+    --card:#ffffff;
+    --muted:#64748b;
+    --success:#16a34a;
+    --danger:#dc2626;
+    --warning:#d97706;
+    --radius:14px;
+    --glass: rgba(255,255,255,0.06);
+    --glass-2: rgba(255,255,255,0.08);
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    background: linear-gradient(180deg, #eef2ff 0%, #f8fafc 30%, #eef2ff 100%);
+    color:#0f172a;
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+    padding:28px;
+  }
+
+  .wrap{max-width:1200px;margin:0 auto;}
+
+  /* Header */
+  header.top{
+    display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px;
+  }
+  .brand{display:flex;align-items:center;gap:16px}
+  .logo{
+    width:72px;height:72px;border-radius:12px;
+    background:linear-gradient(135deg,var(--accent1),var(--accent2));
+    display:flex;align-items:center;justify-content:center;color:white;font-weight:800;font-size:28px;
+    box-shadow: 0 8px 30px rgba(99,102,241,0.12);
+  }
+  .brand h1{font-size:20px;margin:0}
+  .brand p{margin:0;color:var(--muted);font-size:13px}
+
+  .header-actions{display:flex;gap:10px;align-items:center}
+  .btn{
+    border:0;padding:10px 14px;border-radius:10px;font-weight:600;cursor:pointer;
+    transition:transform .15s ease, box-shadow .15s ease;
+    display:inline-flex;gap:8px;align-items:center;
+  }
+  .btn:active{transform:translateY(1px)}
+  .btn-primary{background:linear-gradient(90deg,var(--accent1),var(--accent2));color:white;box-shadow:0 8px 30px rgba(124,58,237,0.12)}
+  .btn-ghost{background:transparent;border:1px solid rgba(15,23,42,0.06);color:var(--bg2)}
+  .btn-success{background:linear-gradient(90deg,#059669,#10b981);color:white}
+  .btn-warning{background:linear-gradient(90deg,var(--warning),#b45309);color:white}
+  .btn-danger{background:linear-gradient(90deg,var(--danger),#b91c1c);color:white}
+  .small{padding:8px 10px;font-size:13px}
+
+  /* Layout */
+  .grid{display:grid;grid-template-columns: 1fr 360px;gap:20px}
+  @media (max-width:980px){ .grid{grid-template-columns:1fr} .header-actions{flex-wrap:wrap} }
+
+  /* Hero */
+  .hero{
+    border-radius:18px;padding:36px;background:linear-gradient(180deg,rgba(255,255,255,0.9),rgba(255,255,255,0.82));
+    box-shadow: 0 12px 40px rgba(15,23,42,0.06);margin-bottom:18px;
+  }
+  .hero h2{font-size:36px;margin:0;background:linear-gradient(90deg,var(--accent1),var(--accent2));-webkit-background-clip:text;color:transparent}
+  .hero p{color:var(--muted);margin-top:8px}
+
+  .hero-actions{margin-top:18px;display:flex;gap:12px;flex-wrap:wrap}
+
+  /* Cards */
+  .card{background:var(--card);border-radius:14px;padding:20px;box-shadow:0 10px 30px rgba(2,6,23,0.06);}
+
+  /* Search / Results */
+  .search-row{display:flex;gap:12px}
+  input[type="text"],select,input[type="date"],textarea{
+    width:100%;padding:12px;border-radius:10px;border:1px solid #e6eef8;font-size:14px;background:white;
+  }
+  .list{margin-top:14px;display:flex;flex-direction:column;gap:12px}
+
+  .case{
+    border-radius:12px;padding:14px;border:1px solid #eef2ff;background:linear-gradient(180deg,#ffffff,#fbfdff);
+    display:flex;justify-content:space-between;gap:12px;align-items:flex-start;
+  }
+  .case-left{flex:1}
+  .case h3{margin:0;font-size:16px}
+  .case .meta{color:var(--muted);font-size:13px;margin-top:6px}
+  .case .desc{margin-top:8px;color:#0f172a;opacity:0.9}
+
+  .case-actions{display:flex;gap:8px;margin-left:12px;align-self:flex-start}
+  .chip{padding:6px 8px;border-radius:999px;background:#f1f5f9;color:var(--muted);font-size:13px}
+
+  /* Admin area */
+  .agency-list{display:flex;gap:10px;margin-top:10px}
+  .agency{flex:1;padding:10px;border-radius:10px;background:linear-gradient(180deg,#fff,#fbfdff);border:1px solid #eef2ff;text-align:center;cursor:pointer}
+  .agency.active{outline:3px solid rgba(99,102,241,0.12);box-shadow:0 8px 20px rgba(99,102,241,0.06)}
+  .login-info{margin-top:10px;color:var(--muted);font-size:14px}
+
+  /* Modal */
+  .modal{position:fixed;inset:0;background:rgba(2,6,23,0.45);display:flex;align-items:center;justify-content:center;z-index:999}
+  .modal .box{width:680px;max-width:95%;background:white;padding:20px;border-radius:12px}
+  .modal h4{margin:0 0 10px 0}
+  .modal .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media (max-width:680px){ .modal .row{grid-template-columns:1fr} }
+
+  .footer{margin-top:18px;text-align:center;color:var(--muted);font-size:13px}
+
+  /* Sync status */
+  .sync-status{padding:8px 12px;border-radius:8px;background:#f1f5f9;margin:10px 0;font-size:13px;display:none}
+  .sync-status.success{background:#dcfce7;color:#166534}
+  .sync-status.error{background:#fee2e2;color:#991b1b}
+  .sync-status.info{background:#dbeafe;color:#1e40af}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <div class="brand">
+        <div class="logo">Є</div>
+        <div>
+          <h1>Єдиний державний реєстр досудових розслідувань</h1>
+          <p>Міністерство юстиції України · Офіційний портал</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-ghost small" id="statusBtn">🔒 Не авторизовано</button>
+        <button class="btn btn-primary" id="btnLogin">🔑 Увійти</button>
+        <button class="btn btn-success" id="btnAdd" style="display:none">➕ Додати справу</button>
+        <button class="btn btn-warning" id="btnSync">🔄 Синхронізація</button>
+        <button class="btn btn-ghost small" id="btnExport">⬇️ Експорт</button>
+      </div>
+    </header>
+
+    <section class="hero card">
+      <h2>Офіційний портал ЄДРР</h2>
+      <p>Інформаційна система обліку досудових розслідувань на території України</p>
+      <div class="hero-actions">
+        <div style="width:420px;">
+          <div class="search-row">
+            <input type="text" id="searchInput" placeholder="Пошук: номер справи / слідчий / опис" />
+            <button class="btn btn-primary" id="searchBtn">🔍 Пошук</button>
+            <button class="btn btn-ghost" id="clearBtn">✖ Очистити</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sync Status -->
+    <div id="syncStatus" class="sync-status"></div>
+
+    <div class="grid">
+      <!-- Left: results -->
+      <main>
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div>
+              <h3 style="margin:0">Результати пошуку</h3>
+              <div style="color:var(--muted);font-size:13px;margin-top:6px">Показуються справи згідно пошуку або вашого органу (після входу).</div>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center">
+              <div class="chip" id="totalCount">Завантаження…</div>
+            </div>
+          </div>
+
+          <div class="list" id="casesList" style="margin-top:16px">
+            <div style="text-align:center;color:var(--muted);padding:28px">Натисніть "Пошук" або увійдіть як орган, щоб побачити справи.</div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:16px">
+          <h3 style="margin:0">Системні повідомлення</h3>
+          <div id="log" style="color:var(--muted);margin-top:10px;font-size:13px">Система готова до роботи.</div>
+        </div>
+      </main>
+
+      <!-- Right: admin panel -->
+      <aside>
+        <div class="card">
+          <h3 style="margin:0">Панель органів</h3>
+          <div class="agency-list">
+            <div class="agency" data-id="sbu">🛡️ СБУ</div>
+            <div class="agency" data-id="npu">👮 НПУ</div>
+            <div class="agency" data-id="prosecutor">⚖️ Прокуратура</div>
+          </div>
+
+          <div class="login-info" style="margin-top:12px">
+            <div><strong>Вхід для органів:</strong></div>
+            <div style="margin-top:8px;color:var(--muted)">Оберіть орган та натисніть «Увійти»</div>
+            <div style="margin-top:10px;color:var(--muted)">Коди доступу: SBU2024 · NPU2024 · PROSECUTOR2024</div>
+          </div>
+
+          <div id="agentPanel" style="margin-top:14px;display:none">
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn btn-primary small" id="agentAdd">➕ Додати справу</button>
+              <button class="btn btn-ghost small" id="agentRefresh">🔄 Оновити</button>
+              <button class="btn btn-warning small" id="agentSync">💾 Зберегти в Google</button>
+            </div>
+            <div style="margin-top:12px;color:var(--muted);font-size:13px">Після входу тут з'являться справи вашого органу</div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:16px">
+          <h3 style="margin:0">Адміністрування</h3>
+          <div style="margin-top:12px;display:flex;flex-direction:column;gap:8px">
+            <button class="btn btn-ghost small" id="btnShowAll">👁️ Всі справи</button>
+            <button class="btn btn-ghost small" id="btnStats">📈 Статистика</button>
+            <button class="btn btn-warning small" id="btnForceSync">🔄 Примусова синхронізація</button>
+            <button class="btn btn-danger small" id="btnClearAll">🗑️ Очистити базу</button>
+          </div>
+          <div style="margin-top:10px;color:var(--muted);font-size:13px">Супер-адмін: пароль ERDR2024MASTER</div>
+        </div>
+
+        <!-- Statistics Panel -->
+        <div class="card" style="margin-top:16px;display:none" id="statsPanel">
+          <h3 style="margin:0">📊 Статистика системи</h3>
+          <div id="statsContent" style="margin-top:12px;font-size:13px">
+            <!-- Statistics will be loaded here -->
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <div class="footer">© 2024 Міністерство юстиції України. Всі права захищені.</div>
+  </div>
+
+  <!-- Modal for Add/Edit Case -->
+  <div id="modal" class="modal" style="display:none">
+    <div class="box">
+      <h4 id="modalTitle">Додати справу</h4>
+      <div style="margin-top:10px">
+        <div class="row">
+          <input id="f_caseNumber" placeholder="Номер справи *" />
+          <input id="f_date" type="date" />
+        </div>
+        <div style="margin-top:8px" class="row">
+          <select id="f_crimeType">
+            <option>Кримінальне правопорушення</option>
+            <option>Кіберзлочинність</option>
+            <option>Корупційний злочин</option>
+            <option>Економічний злочин</option>
+            <option>Наркотичні речовини</option>
+            <option>Тероризм</option>
+          </select>
+          <input id="f_investigator" placeholder="ПІБ слідчого *" />
+        </div>
+        <div style="margin-top:8px" class="row">
+          <select id="f_status">
+            <option>Нова</option>
+            <option>Активне</option>
+            <option>Завершене</option>
+            <option>Призупинене</option>
+          </select>
+          <input id="f_agency" placeholder="Орган" readonly />
+        </div>
+        <div style="margin-top:8px">
+          <textarea id="f_desc" rows="4" placeholder="Детальний опис справи *" style="width:100%;"></textarea>
+        </div>
+
+        <div style="margin-top:12px;display:flex;gap:8px;justify-content:flex-end">
+          <button class="btn btn-ghost" onclick="closeModal()">Скасувати</button>
+          <button class="btn btn-primary" id="saveBtn">💾 Зберегти справу</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+// ================== КОНФІГУРАЦІЯ ==================
+const API_URL = "https://script.google.com/macros/s/AKfycbzIQvNqVEtlwBe5v5AztY2xYhl0eCQ4vdjnJMV81YIYNTVR57fPIJCCHSc5W_ko8STBRA/exec";
+const LOCAL_STORAGE_KEY = 'erdr_cases_backup';
+
+// Паролі доступу
+const AGENCY_PASSWORDS = { 
+  sbu: "SBU2024", 
+  npu: "NPU2024", 
+  prosecutor: "PROSECUTOR2024" 
+};
+const SUPER_ADMIN_PASSWORD = "ERDR2024MASTER";
+
+// Стан системи
+let state = {
+  sessionAgency: null,
+  sessionUser: null,
+  isSuperAdmin: false,
+  cases: [],
+  editingId: null,
+  isSyncing: false
+};
+
+// ======= УТІЛІТИ =======
+const $ = id => document.getElementById(id);
+
+function showSystemMessage(message, type = 'info') {
+  const log = $('log');
+  log.textContent = message;
+  log.style.color = type === 'error' ? '#dc2626' : type === 'success' ? '#059669' : '#64748b';
+}
+
+function showSyncStatus(message, type = 'info') {
+  const status = $('syncStatus');
+  status.textContent = message;
+  status.className = `sync-status ${type}`;
+  status.style.display = 'block';
+  setTimeout(() => status.style.display = 'none', 5000);
+}
+
+function esc(s) { 
+  if(s==null) return ''; 
+  return String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'); 
+}
+
+// ======= GOOGLE APPS SCRIPT API =======
+async function apiRequest(action, data = null) {
+  try {
+    const url = data ? API_URL : `${API_URL}?action=${action}`;
+    const options = data ? {
+      method: "POST",
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({action, ...data})
+    } : {method: "GET"};
+
+    const res = await fetch(url, options);
+    return await res.json();
+  } catch(e) {
+    console.error('API Error:', e);
+    return {success: false, error: e.message};
+  }
+}
+
+async function loadCasesFromGoogle() {
+  showSyncStatus('🔄 Завантаження даних з Google Sheets...', 'info');
+  const result = await apiRequest('getAllData');
+  
+  if (result.success && result.data) {
+    state.cases = result.data;
+    // Зберігаємо локальну копію
+    localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(state.cases));
+    showSyncStatus(`✅ Завантажено ${state.cases.length} справ`, 'success');
+    return state.cases;
+  } else {
+    // Якщо не вдалося завантажити з Google, пробуємо локальну базу
+    const localData = localStorage.getItem(LOCAL_STORAGE_KEY);
+    if (localData) {
+      state.cases = JSON.parse(localData);
+      showSyncStatus('⚠️ Використовуються локальні дані', 'info');
+      return state.cases;
+    }
+    showSyncStatus('❌ Не вдалося завантажити дані', 'error');
+    return [];
+  }
+}
+
+async function saveCaseToGoogle(caseData) {
+  const result = await apiRequest('addCase', {caseData});
+  if (result.success) {
+    // Оновлюємо локальну базу
+    state.cases.push({...caseData, id: Date.now()});
+    localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(state.cases));
+    return true;
+  }
+  return false;
+}
+
+async function updateCaseInGoogle(caseData) {
+  const result = await apiRequest('updateCase', {caseData});
+  if (result.success) {
+    // Оновлюємо локальну базу
+    const index = state.cases.findIndex(c => c.id === caseData.id);
+    if (index !== -1) {
+      state.cases[index] = caseData;
+      localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(state.cases));
+    }
+    return true;
+  }
+  return false;
+}
+
+async function deleteCaseFromGoogle(caseId) {
+  const result = await apiRequest('deleteCase', {caseId});
+  if (result.success) {
+    // Оновлюємо локальну базу
+    state.cases = state.cases.filter(c => c.id !== caseId);
+    localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(state.cases));
+    return true;
+  }
+  return false;
+}
+
+async function syncAllData() {
+  if (state.isSyncing) return;
+  
+  state.isSyncing = true;
+  showSyncStatus('🔄 Синхронізація всіх даних з Google Sheets...', 'info');
+  
+  try {
+    const result = await apiRequest('syncAll', {cases: state.cases});
+    if (result.success) {
+      showSyncStatus(`✅ Синхронізовано ${state.cases.length} справ`, 'success');
+    } else {
+      showSyncStatus('❌ Помилка синхронізації', 'error');
+    }
+  } catch (e) {
+    showSyncStatus('❌ Помилка зʼєднання', 'error');
+  } finally {
+    state.isSyncing = false;
+  }
+}
+
+// ======= ВІЗУАЛІЗАЦІЯ =======
+function renderCasesList(casesToRender) {
+  const container = $('casesList');
+  const totalCount = $('totalCount');
+  
+  if (!casesToRender || casesToRender.length === 0) {
+    container.innerHTML = '<div style="text-align:center;color:var(--muted);padding:22px">Справи відсутні.</div>';
+    totalCount.textContent = '0 справ';
+    return;
+  }
+  
+  totalCount.textContent = `${casesToRender.length} справ`;
+  
+  container.innerHTML = casesToRender.map(item => `
+    <div class="case">
+      <div class="case-left">
+        <div style="display:flex;gap:12px;align-items:center">
+          <div style="min-width:60px;text-align:center;font-weight:700;font-size:18px;color:var(--accent2)">
+            №${esc(item.caseNumber || '—')}
+          </div>
+          <div style="flex:1">
+            <h3>
+              ${esc(item.caseNumber || '—')} 
+              <span style="color:var(--muted);font-weight:500;font-size:13px">
+                · ${getAgencyBadge(item.agency)}
+              </span>
+            </h3>
+            <div class="meta">${esc(item.registrationDate || '—')} · ${esc(item.crimeType || '—')}</div>
+            <div class="desc">${esc(item.description || '—')}</div>
+            <div style="margin-top:8px" class="chips">
+              <span class="chip">${esc(item.investigator || '—')}</span> 
+              <span class="chip">${esc(item.status || '—')}</span>
+              <span class="chip">${new Date(item.created).toLocaleDateString()}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="case-actions">
+        ${getCaseActions(item)}
+      </div>
+    </div>
+  `).join('');
+}
+
+function getAgencyBadge(agency) {
+  const badges = {
+    sbu: '🛡️ СБУ',
+    npu: '👮 НПУ', 
+    prosecutor: '⚖️ Прокуратура'
+  };
+  return badges[agency] || agency;
+}
+
+function getCaseActions(item) {
+  const canModify = state.isSuperAdmin || (state.sessionAgency && item.agency === state.sessionAgency);
+  
+  if (!canModify) {
+    return '<div style="color:var(--muted);font-size:13px">Лише перегляд</div>';
+  }
+  
+  return `
+    <button class="btn small" onclick="openEditModal(${item.id})">✏️</button>
+    <button class="btn btn-danger small" onclick="confirmDeleteCase(${item.id})">🗑️</button>
+  `;
+}
+
+// ======= ПОШУК І ФІЛЬТРАЦІЯ =======
+function performSearch() {
+  const query = $('searchInput').value.trim().toLowerCase();
+  let filteredCases = state.cases;
+  
+  if (query) {
+    filteredCases = state.cases.filter(c => 
+      (c.caseNumber || '').toLowerCase().includes(query) ||
+      (c.investigator || '').toLowerCase().includes(query) ||
+      (c.description || '').toLowerCase().includes(query) ||
+      (c.crimeType || '').toLowerCase().includes(query)
+    );
+  }
+  
+  // Якщо увійшли як орган (не супер-адмін), показуємо тільки свої справи
+  if (state.sessionAgency && !state.isSuperAdmin) {
+    filteredCases = filteredCases.filter(c => c.agency === state.sessionAgency);
+  }
+  
+  renderCasesList(filteredCases);
+  showSystemMessage(`Знайдено ${filteredCases.length} справ за запитом "${query}"`);
+}
+
+// ======= АВТОРИЗАЦІЯ =======
+function openLogin() {
+  const selectedAgency = document.querySelector('.agency.active');
+  
+  if (selectedAgency) {
+    const agency = selectedAgency.dataset.id;
+    const password = prompt(`Введіть код доступу для ${getAgencyBadge(agency)}:`);
+    
+    if (password === AGENCY_PASSWORDS[agency]) {
+      state.sessionAgency = agency;
+      state.sessionUser = prompt("Введіть ваше ПІБ:") || 'Оператор';
+      state.isSuperAdmin = false;
+      updateUIAfterLogin();
+      showSystemMessage(`Успішний вхід: ${getAgencyBadge(agency)} (${state.sessionUser})`);
+      loadAndRenderCases();
+    } else {
+      alert('Невірний код доступу');
+    }
+  } else {
+    // Спроба входу як супер-адмін
+    const password = prompt("Введіть пароль супер-адміністратора:");
+    if (password === SUPER_ADMIN_PASSWORD) {
+      state.isSuperAdmin = true;
+      state.sessionAgency = null;
+      state.sessionUser = 'Супер-адміністратор';
+      updateUIAfterLogin();
+      showSystemMessage('Успішний вхід як супер-адміністратор');
+      loadAndRenderCases();
+    } else {
+      alert('Невірний пароль');
+    }
+  }
+}
+
+function updateUIAfterLogin() {
+  $('statusBtn').textContent = state.isSuperAdmin ? 
+    '👑 Супер-адмін' : 
+    `🔐 ${getAgencyBadge(state.sessionAgency)} · ${state.sessionUser}`;
+  
+  $('agentPanel').style.display = 'block';
+  $('btnAdd').style.display = 'inline-flex';
+}
+
+function logout() {
+  state.sessionAgency = null;
+  state.sessionUser = null;
+  state.isSuperAdmin = false;
+  $('statusBtn').textContent = '🔒 Не авторизовано';
+  $('agentPanel').style.display = 'none';
+  $('btnAdd').style.display = 'none';
+  showSystemMessage('Вихід з системи');
+  loadAndRenderCases();
+}
+
+// ======= РОБОТА ЗІ СПРАВАМИ =======
+function openAddModal() {
+  if (!state.sessionAgency && !state.isSuperAdmin) {
+    return alert('Спочатку увійдіть в систему');
+  }
+  
+  state.editingId = null;
+  $('modalTitle').textContent = 'Додати нову справу';
+  $('f_caseNumber').value = '';
+  $('f_date').value = new Date().toISOString().slice(0,10);
+  $('f_crimeType').value = 'Кримінальне правопорушення';
+  $('f_investigator').value = state.sessionUser || '';
+  $('f_status').value = 'Активне';
+  $('f_agency').value = state.sessionAgency || '';
+  $('f_desc').value = '';
+  openModal();
+}
+
+function openEditModal(id) {
+  const caseItem = state.cases.find(c => c.id === id);
+  if (!caseItem) return;
+  
+  state.editingId = id;
+  $('modalTitle').textContent = 'Редагувати справу';
+  $('f_caseNumber').value = caseItem.caseNumber || '';
+  $('f_date').value = caseItem.registrationDate || new Date().toISOString().slice(0,10);
+  $('f_crimeType').value = caseItem.crimeType || 'Кримінальне правопорушення';
+  $('f_investigator').value = caseItem.investigator || '';
+  $('f_status').value = caseItem.status || 'Активне';
+  $('f_agency').value = caseItem.agency || '';
+  $('f_desc').value = caseItem.description || '';
+  openModal();
+}
+
+function openModal() { 
+  $('modal').style.display = 'flex'; 
+}
+
+function closeModal() { 
+  $('modal').style.display = 'none'; 
+  state.editingId = null; 
+}
+
+async function saveCase() {
+  const caseData = {
+    caseNumber: $('f_caseNumber').value.trim(),
+    registrationDate: $('f_date').value,
+    crimeType: $('f_crimeType').value,
+    status: $('f_status').value,
+    investigator: $('f_investigator').value.trim(),
+    agency: $('f_agency').value || state.sessionAgency,
+    description: $('f_desc').value.trim(),
+    created: new Date().toISOString(),
+    updated: new Date().toISOString()
+  };
+  
+  if (!caseData.caseNumber || !caseData.investigator || !caseData.description) {
+    return alert('Заповніть обовʼязкові поля: номер справи, ПІБ слідчого та опис');
+  }
+  
+  let success = false;
+  
+  if (state.editingId) {
+    caseData.id = state.editingId;
+    success = await updateCaseInGoogle(caseData);
+    if (success) {
+      showSystemMessage('✅ Справу успішно оновлено', 'success');
+    }
+  } else {
+    caseData.id = Date.now(); // Простий ID на основі часу
+    success = await saveCaseToGoogle(caseData);
+    if (success) {
+      showSystemMessage('✅ Справу успішно додано', 'success');
+    }
+  }
+  
+  if (success) {
+    closeModal();
+    loadAndRenderCases();
+  } else {
+    alert('❌ Помилка збереження. Перевірте підключення.');
+  }
+}
+
+async function confirmDeleteCase(id) {
+  if (!confirm('Ви впевнені, що хочете видалити цю справу?')) return;
+  
+  const success = await deleteCaseFromGoogle(id);
+  if (success) {
+    showSystemMessage('✅ Справу успішно видалено', 'success');
+    loadAndRenderCases();
+  } else {
+    alert('❌ Помилка видалення');
+  }
+}
+
+// ======= СИНХРОНІЗАЦІЯ =======
+async function syncAgencyData() {
+  if (!state.sessionAgency && !state.isSuperAdmin) {
+    return alert('Спочатку увійдіть в систему');
+  }
+  
+  showSyncStatus('🔄 Збереження даних органу в Google Sheets...', 'info');
+  const agencyCases = state.cases.filter(c => c.agency === state.sessionAgency);
+  
+  const result = await apiRequest('saveAgencyData', {
+    agency: state.sessionAgency,
+    cases: agencyCases,
+    user: state.sessionUser
+  });
+  
+  if (result.success) {
+    showSyncStatus(`✅ Збережено ${agencyCases.length} справ органу`, 'success');
+  } else {
+    showSyncStatus('❌ Помилка збереження', 'error');
+  }
+}
+
+// ======= АДМІНІСТРУВАННЯ =======
+function showAllCases() {
+  if (!state.isSuperAdmin) {
+    const password = prompt('Введіть пароль супер-адміністратора:');
+    if (password !== SUPER_ADMIN_PASSWORD) return alert('Невірний пароль');
+    state.isSuperAdmin = true;
+    state.sessionUser = 'Супер-адміністратор';
+    updateUIAfterLogin();
+  }
+  
+  renderCasesList(state.cases);
+  showSystemMessage('Показано всі справи в системі');
+}
+
+function showStatistics() {
+  if (!state.isSuperAdmin) {
+    const password = prompt('Введіть пароль супер-адміністратора:');
+    if (password !== SUPER_ADMIN_PASSWORD) return alert('Невірний пароль');
+    state.isSuperAdmin = true;
+    updateUIAfterLogin();
+  }
+  
+  const stats = calculateStatistics();
+  $('statsContent').innerHTML = `
+    <div style="display: grid; gap: 8px;">
+      <div><strong>Загальна кількість справ:</strong> ${stats.total}</div>
+      <div><strong>🛡️ СБУ:</strong> ${stats.byAgency.sbu} справ</div>
+      <div><strong>👮 НПУ:</strong> ${stats.byAgency.npu} справ</div>
+      <div><strong>⚖️ Прокуратура:</strong> ${stats.byAgency.prosecutor} справ</div>
+      <hr style="margin: 8px 0;">
+      <div><strong>Активні:</strong> ${stats.byStatus.active}</div>
+      <div><strong>Нові:</strong> ${stats.byStatus.new}</div>
+      <div><strong>Завершені:</strong> ${stats.byStatus.completed}</div>
+      <div><strong>Призупинені:</strong> ${stats.byStatus.paused}</div>
+    </div>
+  `;
+  $('statsPanel').style.display = 'block';
+}
+
+function calculateStatistics() {
+  return {
+    total: state.cases.length,
+    byAgency: {
+      sbu: state.cases.filter(c => c.agency === 'sbu').length,
+      npu: state.cases.filter(c => c.agency === 'npu').length,
+      prosecutor: state.cases.filter(c => c.agency === 'prosecutor').length
+    },
+    byStatus: {
+      active: state.cases.filter(c => c.status === 'Активне').length,
+      new: state.cases.filter(c => c.status === 'Нова').length,
+      completed: state.cases.filter(c => c.status === 'Завершене').length,
+      paused: state.cases.filter(c => c.status === 'Призупинене').length
+    }
+  };
+}
+
+function clearAllData() {
+  if (!state.isSuperAdmin) {
+    const password = prompt('Введіть пароль супер-адміністратора для очищення:');
+    if (password !== SUPER_ADMIN_PASSWORD) return alert('Невірний пароль');
+  }
+  
+  if (!confirm('ВИ ВПЕВНЕНІ, ЩО ХОЧЕТЕ ПОВНІСТЮ ОЧИСТИТИ БАЗУ ДАНИХ?\nЦю дію неможливо скасувати!')) return;
+  
+  localStorage.removeItem(LOCAL_STORAGE_KEY);
+  state.cases = [];
+  renderCasesList([]);
+  showSystemMessage('🗑️ Базу даних очищено', 'success');
+}
+
+function exportData() {
+  const dataStr = JSON.stringify(state.cases, null, 2);
+  const blob = new Blob([dataStr], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `erdr_export_${new Date().toISOString().split('T')[0]}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showSystemMessage('📤 Дані експортовано у JSON файл', 'success');
+}
+
+// ======= ІНІЦІАЛІЗАЦІЯ =======
+async function loadAndRenderCases() {
+  await loadCasesFromGoogle();
+  performSearch();
+}
+
+// ======= ОБРОБНИКИ ПОДІЙ =======
+function initializeEventListeners() {
+  // Агенції
+  document.querySelectorAll('.agency').forEach(el => {
+    el.addEventListener('click', function() {
+      document.querySelectorAll('.agency').forEach(a => a.classList.remove('active'));
+      this.classList.add('active');
+    });
+  });
+  
+  // Головні кнопки
+  $('btnLogin').addEventListener('click', openLogin);
+  $('statusBtn').addEventListener('click', logout);
+  $('btnAdd').addEventListener('click', openAddModal);
+  $('btnSync').addEventListener('click', syncAllData);
+  $('btnExport').addEventListener('click', exportData);
+  $('searchBtn').addEventListener('click', performSearch);
+  $('clearBtn').addEventListener('click', function() {
+    $('searchInput').value = '';
+    performSearch();
+  });
+  
+  // Панель органу
+  $('agentAdd').addEventListener('click', openAddModal);
+  $('agentRefresh').addEventListener('click', loadAndRenderCases);
+  $('agentSync').addEventListener('click', syncAgencyData);
+  
+  // Адміністрування
+  $('btnShowAll').addEventListener('click', showAllCases);
+  $('btnStats').addEventListener('click', showStatistics);
+  $('btnForceSync').addEventListener('click', syncAllData);
+  $('btnClearAll').addEventListener('click', clearAllData);
+  
+  // Модальне вікно
+  $('saveBtn').addEventListener('click', saveCase);
+  
+  // Пошук по Enter
+  $('searchInput').addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') performSearch();
+  });
+  
+  // Закриття модального вікна по кліку на фон
+  $('modal').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+  });
+}
+
+// ======= ТЕСТОВІ ДАНІ =======
+function createTestData() {
+  const testCases = [
+    {
+      id: 1,
+      caseNumber: '001',
+      registrationDate: '2024-01-15',
+      crimeType: 'Кримінальне правопорушення',
+      status: 'Активне',
+      investigator: 'Слідчий департаменту СБУ',
+      agency: 'sbu',
+      description: 'Кримінальна справа №001 за фактом вчинення злочину. Розслідування триває.',
+      created: new Date().toISOString(),
+      updated: new Date().toISOString()
+    },
+    {
+      id: 2,
+      caseNumber: '002',
+      registrationDate: '2024-01-20',
+      crimeType: 'Кіберзлочинність',
+      status: 'Активне',
+      investigator: 'Слідчий НПУ',
+      agency: 'npu',
+      description: 'Справа №002 з кіберзлочинності. Розслідування триває.',
+      created: new Date().toISOString(),
+      updated: new Date().toISOString()
+    },
+    {
+      id: 3,
+      caseNumber: '003',
+      registrationDate: '2024-01-25',
+      crimeType: 'Корупційний злочин',
+      status: 'Нова',
+      investigator: 'Прокурор ОГП',
+      agency: 'prosecutor',
+      description: 'Справа №003 за фактом корупційного злочину. Попереднє розслідування.',
+      created: new Date().toISOString(),
+      updated: new Date().toISOString()
+    }
+  ];
+  
+  return testCases;
+}
+
+// ======= ЕКСТРЕНЕ ВІДНОВЛЕННЯ =======
+function emergencyRestore() {
+  if (confirm('Відновити тестові дані? Поточні дані будуть втрачені!')) {
+    state.cases = createTestData();
+    localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(state.cases));
+    renderCasesList(state.cases);
+    showSystemMessage('🚨 Тестові дані відновлено', 'success');
+  }
+}
+
+// ======= ГОЛОВНА ФУНКЦІЯ ІНІЦІАЛІЗАЦІЇ =======
+async function initializeApp() {
+  console.log('🚀 Ініціалізація системи ЄДРР...');
+  
+  // Ініціалізація обробників подій
+  initializeEventListeners();
+  
+  // Спробувати завантажити дані з Google Sheets
+  await loadCasesFromGoogle();
+  
+  // Якщо дані не завантажилися, створити тестові дані
+  if (state.cases.length === 0) {
+    state.cases = createTestData();
+    localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(state.cases));
+    showSystemMessage('📁 Створено тестову базу даних', 'info');
+  }
+  
+  // Показати всі справи
+  performSearch();
+  
+  // Приховати кнопку додавання до входу
+  $('btnAdd').style.display = 'none';
+  
+  console.log('✅ Система готова до роботи');
+  showSystemMessage('Система готова до роботи. Оберіть орган та увійдіть.');
+}
+
+// ======= ДОДАТКОВІ ФУНКЦІЇ ДЛЯ КНОПОК =======
+function addTestCase() {
+  if (!state.sessionAgency && !state.isSuperAdmin) {
+    alert('Спочатку увійдіть в систему');
+    return;
+  }
+  
+  const testCase = {
+    id: Date.now(),
+    caseNumber: String(state.cases.length + 1).padStart(3, '0'),
+    registrationDate: new Date().toISOString().split('T')[0],
+    crimeType: 'Тестова справа',
+    status: 'Активне',
+    investigator: state.sessionUser || 'Тестовий слідчий',
+    agency: state.sessionAgency || 'sbu',
+    description: 'Тестова справа для перевірки функціоналу системи.',
+    created: new Date().toISOString(),
+    updated: new Date().toISOString()
+  };
+  
+  state.cases.push(testCase);
+  localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(state.cases));
+  renderCasesList(state.cases);
+  showSystemMessage('✅ Тестову справу додано', 'success');
+}
+
+// Додаємо кнопку для тестового додавання
+function addTestButton() {
+  const testBtn = document.createElement('button');
+  testBtn.className = 'btn btn-ghost small';
+  testBtn.innerHTML = '🧪 Тестова справа';
+  testBtn.style.marginTop = '10px';
+  testBtn.onclick = addTestCase;
+  $('agentPanel').appendChild(testBtn);
+}
+
+// ======= АВТОМАТИЧНА СИНХРОНІЗАЦІЯ =======
+function startAutoSync() {
+  // Автоматична синхронізація кожні 30 секунд
+  setInterval(async () => {
+    if (state.cases.length > 0 && !state.isSyncing) {
+      await syncAllData();
+    }
+  }, 30000);
+}
+
+// ======= ЗАПУСК ПРОГРАМИ =======
+document.addEventListener('DOMContentLoaded', function() {
+  initializeApp();
+  addTestButton();
+  startAutoSync();
+});
+
+// ======= ГЛОБАЛЬНІ ФУНКЦІЇ ДЛЯ HTML =======
+// Ці функції мають бути глобальними для виклику з onclick в HTML
+window.openEditModal = openEditModal;
+window.confirmDeleteCase = confirmDeleteCase;
+window.closeModal = closeModal;
+window.saveCase = saveCase;
+window.performSearch = performSearch;
+window.openLogin = openLogin;
+window.logout = logout;
+window.openAddModal = openAddModal;
+window.syncAllData = syncAllData;
+window.exportData = exportData;
+window.showAllCases = showAllCases;
+window.showStatistics = showStatistics;
+window.clearAllData = clearAllData;
+window.emergencyRestore = emergencyRestore;
+window.syncAgencyData = syncAgencyData;
+</script>
+</body>
+</html>
